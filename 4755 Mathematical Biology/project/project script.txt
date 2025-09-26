@@ -1,0 +1,35 @@
+So we created two compartment models, a one-dose vaccine model and a two-dose vaccine model. They are both based on the SIRS model but we've added compartments for vaccinated individuals.
+
+The reason we use SIRS in these two models (instead of some model where immunity is permanent) is because the question we attempt to answer in this section is what a vaccine needs to do in order to eradicate the disease (meaning we need for there to be possible for an endemic equilibrium to exist). And this isn't possible with permanent immunity.
+
+On the left you can note that the state transition from S --> V is sigma*H(S). What this means is sigma people are vaccinated per unit time. (H(S) is just a step function to make sure S stays nonnegative. Then the transition V --> I is a mass action term except beta has been multiplied by (1-f) to account for the vaccine's efficacy).
+
+On the right we have the two-dose model, which expands further by adding another compartment V2 for individuals with two doses. We also make the rather strange decision to use a flat-rate transition from V1 to V2, and our reasons for doing this will become obvious later on.
+
+---
+---
+---
+
+While the one-dose model looks simple, equilibrium analysis was very hard, so we need a more indirect way of assessing the vaccine. What we can do is break our analysis up into two cases, one where S=0 and another where S>0. In the S=0 case, we can essentially remove the S compartment, so our model turns into a VIRV model (similar to SIRS), which we can analyze more easily.
+
+---
+---
+---
+
+Then we can choose sigma and f in such a way that it is only possible for the disease-free equilibrium to exist. So any vaccine with distribution rate sigma and efficacy f that satisfies these two inequalities at the bottom of the slide will result in the disease-free equilibrium. While I won't go deep into the details as to how these are derived, you can note that a greater efficacy is needed when the infection rate outweighs the recovery rate, and a greater distribution rate is needed for lower-efficacy vaccines.
+
+---
+---
+---
+
+Now for analysis of the two-dose model, we can note that our choice for modeling the  V1 --> V2 state transition, and make the S=0 assumption, our model turns into the one dose model with slightly modified parameters. So we can carry out the same equilibrium analysis as before.
+
+---
+---
+---
+
+Now we can compare the two. The one-dose vaccine thresholds are given above, and we note that for the two dose vaccine, we need to have that either the first dose is powerful enough to end the pandemic on its own, or in the case that it doesn't we must have that the second dose satisfies those two inequalities below. The expression on the right hand side of the sigma 2 inequality is actually a decreasing function in terms of f1 on the interval from 0 to 1 - nu/beta, which makes sense; if the first dose is more powerful we don't need to distribute the second as quickly.
+
+So in the end, does this give us any information as to which vaccine distribution plan is better? Maybe. In the two-dose plan, you still need to produce a vaccine with efficacy above 1 - nu / beta, which you would have to do anyway for the one-dose. And while you don't have to distribute this second dose as rapidly as in the one-dose case, you still need to produce twice as many vaccines.
+
+So I would lean toward saying the one-dose vaccine is better based on these models, but only if we focus only on eradication of the disease.

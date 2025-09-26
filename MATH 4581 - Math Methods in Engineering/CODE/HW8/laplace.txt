@@ -1,0 +1,60 @@
+import matplotlib.pyplot as plt
+import numpy as np
+
+from math import cosh, sinh
+
+from mpl_toolkits.mplot3d import Axes3D
+from matplotlib import cm, rcParams
+from matplotlib.animation import FuncAnimation
+import matplotlib.animation as animation
+step = 0.01
+
+L, M = 2, 3
+
+def K(j):
+    a, b = j*np.pi/L, j*np.pi*M/L
+    c = cosh(b) + a*sinh(b)
+    d = sinh(b) + a*cosh(b)
+    return -1*c/d
+
+def f(j, Y):
+    return np.cosh(j*np.pi/L*(M-Y)) + K(j)*np.sinh(j*np.pi/L*(M-Y))
+
+def c(j):
+    if j % 2 == 0:
+        return 0
+    if j % 8 == 1 or j % 8 == 7:
+        return 2*np.sqrt(2)/(j*np.pi)
+    return -2*np.sqrt(2)/(j*np.pi)
+
+# Create the mesh in polar coordinates and compute corresponding Z.
+x = np.linspace(0, L, 50)
+y = np.linspace(0, M, 50)
+X, Y = np.meshgrid(x, y)
+
+eqn = lambda j: c(j)*f(j,Y)*np.sin(j*np.pi*X/L)
+
+fig = plt.figure()
+ax = Axes3D(fig, auto_add_to_figure=False)
+fig.add_axes(ax)
+plt.xlabel('x')
+plt.ylabel('t')
+
+
+graph = np.zeros(eqn(1).shape)
+def animate(i):
+    global graph
+    if i != 0:
+        graph += eqn(i)
+    ax.clear()
+    ax.plot_surface(X, Y, graph, cmap=plt.cm.YlGnBu_r, vmin=-2, vmax=2)
+    ax.set_xlim([0,L])
+    ax.set_ylim([0,M])
+    ax.set_zlim(-2, 2)
+    ax.view_init(elev=45., azim=45)
+
+
+ani = FuncAnimation(fig, animate, frames=50, interval=50, repeat=False)
+ani.save('annulus7-9.gif', writer='imagemagick', fps=30)
+
+plt.show()

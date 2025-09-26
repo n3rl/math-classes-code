@@ -1,0 +1,30 @@
+# static_plot.py
+
+# import necessary packages
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+import matplotlib.animation as animation
+from matplotlib import rcParams
+
+# create the figure and axis objects
+fig, ax = plt.subplots()
+
+# plot the data and customize
+data = np.sin(np.linspace(-np.pi,np.pi,100))
+step = 0.01
+
+
+def f(x, t):
+    return np.exp(-t)*x
+
+def animate(i):
+    ax.clear()
+    ax.plot(f(data,i*step))
+    ax.set_ylim([-1,1])
+
+
+ani = FuncAnimation(fig, animate, frames=400, interval=5, repeat=False)
+ani.save('2c.gif', writer='imagemagick', fps=30)
+
+#plt.show()

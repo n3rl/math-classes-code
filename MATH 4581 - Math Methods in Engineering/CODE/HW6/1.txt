@@ -1,0 +1,67 @@
+# static_plot.py
+
+# import necessary packages
+import numpy as np
+import matplotlib.pyplot as plt
+from time import sleep
+from matplotlib.animation import FuncAnimation
+import matplotlib.animation as animation
+from matplotlib import rcParams
+
+# create the figure and axis objects
+fig, ax = plt.subplots()
+
+# plot the data and customize
+X = np.linspace(0,2,1000)
+step = 0.008
+fouriernum = 200
+heatnum = 90
+L = 2
+
+def B(j, t):
+    if (j % 2) == 1:
+        return (16/(j**3*np.pi**3))*(1 - np.exp(-0.25*j**2*np.pi**2*t))
+    elif (j % 4 == 2):
+        return (-8/(j*np.pi))*np.exp(-0.25*j**2*np.pi**2*t)
+    return 0
+
+
+
+def f(x, t, j):
+    return B(j, t)*np.sin(x*np.pi*j/L)
+
+title = ax.text(0.5,0.85, "", bbox={'facecolor':'w', 'alpha':0.5, 'pad':5},
+                transform=ax.transAxes, ha="center")
+    
+def heatF(t):
+    sum = 0*X
+    for i in range(1, fouriernum):
+        sum += f(X,t,i)
+    return sum
+
+F = 0*X
+zonce = False
+def fourier(i):
+    global F
+    global zonce
+    if not zonce:
+        zonce = True
+    elif i < fouriernum:
+        dF = f(X, 0, i)
+        F += dF
+        ax.clear()
+        ax.plot(X,F)
+        ax.set_xlim([0,L])
+        ax.set_ylim([-1.5,1.5])
+    elif i == fouriernum:
+        sleep(2)
+    else:
+        ax.clear()
+        ax.plot(X, heatF((i-fouriernum)*step))
+        ax.set_xlim([0,L])
+        ax.set_ylim([-1.5,1.5])
+
+ani = FuncAnimation(fig, fourier, frames=fouriernum+heatnum, interval=5, repeat=False)
+ani.save('2c.gif', writer='imagemagick', fps=30)
+
+plt.show()

@@ -1,0 +1,97 @@
+from scipy.special import jv, yn
+from scipy.optimize import fsolve
+import matplotlib.pyplot as plt
+import numpy as np
+
+from mpl_toolkits.mplot3d import Axes3D
+from matplotlib import cm, rcParams
+from matplotlib.animation import FuncAnimation
+import matplotlib.animation as animation
+
+
+# 100 linearly spaced numbers
+x = np.linspace(29,31,100)
+
+a, b = 1, 2
+ORDER = 14
+
+# the function, which is y = x^2 here
+y = jv(ORDER, x*a)*yn(ORDER, x*b) - jv(ORDER, x*b)*yn(ORDER, x*a)
+print(y)
+
+f = lambda x: jv(ORDER, x*a)*yn(ORDER, x*b) - jv(ORDER, x*b)*yn(ORDER, x*a)
+
+# setting the axes at the centre
+fig = plt.figure()
+ax = fig.add_subplot(1, 1, 1)
+#ax.spines['left'].set_position('left')
+ax.spines['bottom'].set_position('zero')
+ax.spines['right'].set_color('none')
+ax.spines['top'].set_color('none')
+ax.xaxis.set_ticks_position('bottom')
+ax.yaxis.set_ticks_position('left')
+
+plt.xlim(29,31)
+plt.ylim(-1, 1)
+
+# plot the function
+plt.plot(x,y, 'r')
+
+print(fsolve(f, [30]))
+#[3.40692143 6.42776592 9.52285227]
+#[6.87116403]
+#[29.96150428]
+
+# show the plot
+plt.show()
+
+##########################
+##########################
+
+
+step = 0.01
+
+a, b = 1, 2
+zk = 29.96150428
+j=7
+c1 = jv(2*j, zk*a)/yn(2*j, zk*a)
+s = 0.5
+
+amp = 0.2
+
+# Create the mesh in polar coordinates and compute corresponding Z.
+r = np.linspace(a, b, 50)
+p = np.linspace(0, np.pi/2, 50)
+R, P = np.meshgrid(r, p)
+X, Y = R*np.cos(P), R*np.sin(P)
+
+MODE = (jv(2*j, zk*R) - c1*yn(2*j, zk*R))*np.sin(2*j*P)
+
+MAX = np.max(np.max(np.abs(MODE)))
+SCALE = amp/MAX
+
+
+eqn = lambda t: SCALE*MODE*np.cos(zk*s*t)
+
+fig = plt.figure()
+ax = Axes3D(fig, auto_add_to_figure=False)
+fig.add_axes(ax)
+plt.xlabel('x')
+plt.ylabel('t')
+
+def f(x, t):
+    return np.exp(-t)*x
+
+def animate(i):
+    ax.clear()
+    ax.plot_surface(X, Y, eqn(i*step), cmap=plt.cm.YlGnBu_r, vmin=-1*amp, vmax=amp)
+    ax.set_xlim([0,2])
+    ax.set_ylim([0,2])
+    ax.set_zlim(-0.5, 0.5)
+    ax.view_init(elev=45., azim=45)
+
+
+ani = FuncAnimation(fig, animate, frames=50, interval=5, repeat=False)
+ani.save('annulus7-9.gif', writer='imagemagick', fps=3)
+
+plt.show()

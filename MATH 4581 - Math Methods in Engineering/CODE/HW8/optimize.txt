@@ -1,0 +1,67 @@
+import scipy.optimize as optimize
+import numpy as np
+
+
+X = [0.006676,
+0.013351,
+0.020027,
+0.026703,
+0.033378,
+0.040054,
+0.046730,]
+#0.053405]
+
+Y = [0.31433,
+0.58896,
+0.81915,
+1.00965,
+1.15253,
+1.25730,
+1.31445,]
+#1.33509]
+Y = np.array(Y)
+
+p = 3.82671
+g = 9.8
+L = 0.05474
+
+
+def a(M, S):
+    return (9*(M**2))/(32*(S**2)) + p*g*L/S + 1
+
+def b(M, S):
+    return -1*p*g/S
+
+def c(M, S):
+    return -3*M*np.sqrt(S*p*g)/(4*(S**2))
+
+def d(M, S):
+    return (9*(M**2))/(64*S*p*g) + L
+
+def f(params):
+    M, S = params
+    func = lambda x: 0.5*b(M, S)*(x**2) + a(M, S)*x - (2/3)*c(M, S)*((d(M,S) - x)**1.5) + (2/3)*c(M, S)*(d(M, S)**1.5)
+    return sum((np.array(list(map(func, X))) - Y)**2)
+
+
+
+#M, S = [0.0601, 0.03495]
+M, S = [0.060136, 0.034935]
+func = lambda x: 0.5*b(M, S)*(x**2) + a(M, S)*x - (2/3)*c(M, S)*((d(M,S) - x)**1.5) + (2/3)*c(M, S)*(d(M, S)**1.5)
+print("SSE mine: ", sum((np.array(list(map(func, X))) - Y)**2))
+
+M, S = [0.06187712, 0.03465438]
+func = lambda x: 0.5*b(M, S)*(x**2) + a(M, S)*x - (2/3)*c(M, S)*((d(M,S) - x)**1.5) + (2/3)*c(M, S)*(d(M, S)**1.5)
+print("SSE nedl: ", sum((np.array(list(map(func, X))) - Y)**2))
+
+
+
+
+initial_guess = [0.0618437, 0.03465818]
+result = optimize.minimize(f, initial_guess, method = 'Nelder-Mead')
+if result.success:
+    fitted_params = result.x
+    print(fitted_params)
+else:
+    print(result.x)
+    raise ValueError(result.message)

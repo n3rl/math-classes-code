@@ -1,0 +1,33 @@
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+import numpy as np
+from matplotlib import cm
+
+num = 200
+
+x = np.arange(0, 2, 0.01)
+y = np.arange(0, 1, 0.01)
+
+def c(j):
+    return (2*j - 1)*np.pi/2
+
+def a(j):
+    return 8/(2*c(j)**3 * np.sinh(c(j)*1))
+
+def a2(j):
+    return (-1)**j * 2/(c(j)**2 * np.sinh(c(j)))
+
+X, Y = np.meshgrid(x, y)
+eqn1 = 0
+for j in range(num):
+    eqn1 += a(j)*np.sin(c(j)*X)*np.sinh(c(j)*(1-Y))
+
+for j in range(num):
+    eqn1 += a2(j)*np.cos(c(j)*X)*np.cosh(c(j)*(Y))
+
+fig = plt.figure()
+ax = Axes3D(fig)
+ax.plot_surface(X, Y, eqn1, cmap=cm.coolwarm)
+plt.xlabel('x')
+plt.ylabel('y')
+plt.show()

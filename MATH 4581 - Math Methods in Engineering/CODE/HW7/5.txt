@@ -1,0 +1,44 @@
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+import numpy as np
+from matplotlib import cm
+from matplotlib.animation import FuncAnimation
+import matplotlib.animation as animation
+from matplotlib import rcParams
+
+step = 0.0003
+
+x = np.arange(0, 1, 0.001)
+y = np.arange(0, 2, 0.001)
+
+j, k = 3, 2
+
+X, Y = np.meshgrid(x, y)
+
+def w(j, k):
+	return np.pi*(j**2/1 + k**2/2)
+
+
+eqn = lambda t: np.sin(j*X*np.pi)*np.sin(k*Y*np.pi/2)*np.sin(w(j, k)*t)
+
+fig = plt.figure()
+ax = Axes3D(fig, auto_add_to_figure=False)
+fig.add_axes(ax)
+plt.xlabel('x')
+plt.ylabel('t')
+
+def f(x, t):
+    return np.exp(-t)*x
+
+def animate(i):
+    ax.clear()
+    ax.plot_surface(X, Y, eqn(i*step))
+    ax.set_xlim([0,1])
+    ax.set_ylim([0,2])
+    ax.set_zlim([-1,1])
+
+
+ani = FuncAnimation(fig, animate, frames=20, interval=5, repeat=False)
+ani.save('5b3-2.gif', writer='imagemagick', fps=3)
+
+plt.show()
