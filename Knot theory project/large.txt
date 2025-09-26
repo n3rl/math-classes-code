@@ -1,0 +1,72 @@
+from itertools import permutations
+from random import shuffle, random
+
+# diagram with 2n + 1 petals
+n = 100
+petals = 2 * n + 1
+
+# create a random permutation on the given number of petals
+p = list(range(petals))
+shuffle(p)
+
+# first row of crossing table
+row1 = [2 * i - 1 for i in range(1, petals//2 + 1)] + [2 * i for i in range(1, petals//2 + 1)]
+
+
+# create array to hold dt info
+arr2 = [[0 for _ in range(2*n)] for _ in range(2*n + 1)]
+
+# first pass of dt
+i = 1
+for row in range(len(arr2)):
+	for col in range(len(arr2[0])):
+		if p[row] > p[(row1[col] + row) % (2 * n + 1)] and i % 2 == 0:
+			arr2[row][col] = -i
+		else: 
+			arr2[row][col] = i
+		i += 1
+
+
+# second pass of dt
+dt = []
+dtnum = []
+for row in range(len(arr2)):
+	for col in range(len(arr2[0])):
+		if arr2[row][col] % 2 == 1:
+			ncol = 2*n - 1 - col
+			nrow = (row1[col] + row) % (2*n + 1)
+			dt.append(arr2[nrow][ncol])
+			dtnum.append((nrow, ncol))
+
+
+print(dt)
+print(len(dt))
+
+print("start")
+
+for (i, item) in enumerate(dt):
+	if abs(2*i + 1 - abs(item)) == 1:
+		print(i)
+
+print("done")
+
+def get_dt(p):
+	dt2 = []
+	for i	in range(petals):
+		for j in range(petals // 2):
+			row = (i + row1[2*j]) % petals
+			col = petals - 2 - 2*j
+			num = row * (petals - 1) + col + 1
+			if p[row] > p[(row1[col] + row) % (2 * n + 1)]:
+				dt2.append(-num)
+			else: 
+				dt2.append(num)
+	return dt2
+
+"""
+for i in range(2, petals):
+	for j in range(i + 1, petals):
+		for perm in permutations(set(range(petals)) - {1, i, j}):
+			#print(1, i, *perm, j)
+			print(get_dt([1, i, *perm, j]))
+"""
